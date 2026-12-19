@@ -1,0 +1,47 @@
+---
+title: One line at a time
+description: get_next_line in C reads a file descriptor one line per call with a static buffer. Tested for every BUFFER_SIZE and failed malloc, and playable in the browser.
+---
+
+<Hero
+  label="get_next_line"
+  title={<>One line<br />at a time.</>}
+  lead="A C function that returns the next line from a file descriptor each time you call it. It reads BUFFER_SIZE bytes at a time, keeps whatever follows the newline in a static buffer for the next call, and works on files, pipes and stdin. The bonus version keeps one buffer per file descriptor, so you can read several files in turns."
+  image="assets/playground.png"
+  imageAlt="The browser playground: a file coloured by returned, buffered and unread bytes, and each line with the read() calls it took"
+  demo="demo/"
+  github="https://github.com/mlrcbsousa/get_next_line"
+/>
+
+<Spec items={[["language", "C"], ["signature", "int get_next_line(int fd, char **line)"], ["buffer", "BUFFER_SIZE, set at compile time"], ["browser build", "WebAssembly, no emscripten"]]} />
+
+## Quick start
+
+```bash
+git clone https://github.com/mlrcbsousa/get_next_line.git && cd get_next_line
+make                      # builds ./gnl_cat, a line-numbering cat on get_next_line
+./gnl_cat Makefile        # or: printf 'a\nb' | ./gnl_cat
+make test                 # every BUFFER_SIZE, mandatory and bonus, under sanitizers
+```
+
+Or [watch it read in the browser](demo/): the same C, compiled to WebAssembly, with every
+`read()` call shown.
+
+## What's inside
+
+<Cards>
+  <Card title="Usage" href="./usage">
+    The return values, the BUFFER_SIZE flag, and a loop that reads a whole file without leaks.
+  </Card>
+  <Card title="How it works" href="./how-it-works">
+    The static buffer, the read loop, and how the bonus keeps one buffer per file descriptor.
+  </Card>
+  <Card title="Testing" href="./testing">
+    About 40,000 checks across five buffer sizes, plus every malloc failing in turn.
+  </Card>
+  <Card title="Playground" href="./web">
+    Type a file, pick BUFFER_SIZE, and press Next line.
+  </Card>
+</Cards>
+
+Personal learning project.

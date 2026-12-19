@@ -1,0 +1,40 @@
+---
+title: Playground
+description: Read a file line by line in the browser. The real C compiled to WebAssembly, with read() served by JavaScript and every call shown.
+---
+
+[Open the playground](demo/). Type a file, choose `BUFFER_SIZE`, and press **Next line**.
+The file view colours each byte:
+
+- grey: already returned as a line
+- blue: read, waiting in the static buffer
+- plain: not read yet
+- a bar marks where each `read()` started
+
+Each line shows how many `read()` calls it took, or "no read" when it was already in the
+buffer. The heap counter shows the static buffer while a file is half read, and turns green at
+0 once every file reaches the end. Tick **bonus** to read two files in turns.
+**Share** copies a link with your file and size.
+
+<ButtonLink href="demo/">Open the playground</ButtonLink>
+
+## How the C runs in the browser
+
+```bash
+clang --target=wasm32 -O2 -nostdlib -ffreestanding -fno-builtin \
+  -I web/wasm/include -I . -include web/wasm/buffer_size.h -Wl,--no-entry \
+  -Wl,--export=get_next_line -o gnl.wasm web/wasm/runtime.c get_next_line.c get_next_line_utils.c
+```
+
+- `web/wasm/runtime.c` gives the C `malloc` and `free` (a small first-fit allocator that counts
+  live blocks) and a `read()` that calls into JavaScript.
+- JavaScript holds the files. Its `read(fd, buf, n)` copies up to `n` bytes into WebAssembly
+  memory and logs the call, which is how the page draws the chunks.
+- `BUFFER_SIZE` is a compile-time constant in C. The browser build includes
+  `web/wasm/buffer_size.h`, which turns it into a variable the page sets, so one build serves
+  every size.
+- Each Reset is a new WebAssembly instance, like starting a new process: the static buffer
+  starts empty.
+
+The mandatory and bonus versions both define `get_next_line`, so they are two modules
+(about 1.8 KB each).

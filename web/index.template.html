@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>get_next_line playground</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%230a0a0b%22/%3E%3Cpath d=%22M3 5l3 3-3 3%22 stroke=%22%237b93ff%22 stroke-width=%221.6%22 fill=%22none%22/%3E%3Cpath d=%22M8 11h5%22 stroke=%22%23f2f2f0%22 stroke-width=%221.6%22/%3E%3C/svg%3E">
+<meta name="version" content="__VERSION__" data-sha="__SHA__">
+<meta name="description" content="Type a file, pick BUFFER_SIZE and call get_next_line one line at a time: the C runs in your browser through WebAssembly, and every read() call and buffered byte is shown.">
+<link rel="canonical" href="__SITE_URL__/demo/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="get_next_line · manuel.software">
+<meta property="og:url" content="__SITE_URL__/demo/">
+<meta property="og:title" content="get_next_line playground">
+<meta property="og:description" content="Read a file line by line with get_next_line, the real C in WebAssembly. Watch every read() and what waits in the buffer.">
+<meta property="og:image" content="__SITE_URL__/demo/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="get_next_line playground: a file with returned, buffered and unread bytes, and the lines with their read() calls">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="get_next_line playground">
+<meta name="twitter:description" content="get_next_line in C, compiled to WebAssembly. Pick BUFFER_SIZE and watch the reads.">
+<meta name="twitter:image" content="__SITE_URL__/demo/og.jpg">
+<meta name="author" content="Manuel Sousa">
+<meta name="theme-color" content="#f4f4f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png" sizes="180x180">
+<meta name="claude:search" content="A playground for get_next_line compiled to WebAssembly: a file editor, a BUFFER_SIZE control, a Next line button, the file coloured by returned, buffered and unread bytes, every read() call, and a heap leak check. A bonus mode reads two files in turns.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+  :root { --bg: #f4f4f1; --fg: #0a0a0b; --muted: #ebebe6; --muted-fg: #55555e; --faint: #696970; --border: #dcdcd6; --accent: #1d3fd8; --err: #b3261e; --ok: #1b7a3a;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --sans: "Host Grotesk", ui-sans-serif, system-ui, sans-serif; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0a0a0b; --fg: #f2f2f0; --muted: #141417; --muted-fg: #a1a1a8; --faint: #85858d; --border: #222226; --accent: #7b93ff; --err: #ff8a80; --ok: #6fd38f; } }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 var(--sans); font-variant-ligatures: none; }
+  header { position: sticky; top: 0; z-index: 2; background: var(--bg); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 16px; border-bottom: 1px solid var(--border); }
+  .mark { font: 600 15px var(--mono); white-space: nowrap; } .mark b { color: var(--accent); font-weight: 600; } .mark .path { color: var(--muted-fg); font-weight: 400; }
+  nav.top { display: flex; gap: 6px; margin-left: auto; }
+  button, .btn { font: 13px var(--mono); color: var(--fg); background: transparent; border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px; min-height: 40px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+  button:hover, .btn:hover { border-color: var(--fg); }
+  main { max-width: 900px; margin: 0 auto; padding: 20px 16px 40px; }
+  h1 { font: 600 clamp(26px, 6vw, 40px)/1.1 var(--mono); letter-spacing: -0.02em; margin: 0 0 8px; }
+  .lead { color: var(--muted-fg); margin: 0 0 20px; max-width: 60ch; }
+  label { display: grid; gap: 4px; font: 12px var(--mono); color: var(--muted-fg); }
+  input, textarea { font: 16px var(--mono); color: var(--fg); background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; width: 100%; }
+  input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: var(--accent); }
+  textarea { min-height: 120px; resize: vertical; line-height: 1.45; }
+  .controls { display: grid; gap: 12px; margin: 16px 0; }
+  .size { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+  .size label { width: 110px; } .size input[type=range] { flex: 1 1 160px; padding: 0; border: 0; accent-color: var(--accent); min-height: 40px; }
+  .check { display: flex; align-items: center; gap: 8px; font: 13px var(--mono); color: var(--fg); }
+  .check input { width: 20px; height: 20px; accent-color: var(--accent); }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .files { display: grid; gap: 16px; }
+  body:not(.bonus) .b-only { display: none; }
+  body:not(.bonus) [data-next-b] { display: none; }
+  .view { font: 14px/1.7 var(--mono); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; word-break: break-all; min-height: 3em; white-space: pre-wrap; }
+  .view span { border-radius: 2px; }
+  .view .returned { color: var(--faint); }
+  .view .buffered { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--fg); }
+  .view .unread { color: var(--fg); }
+  .view .nl { color: var(--accent); }
+  .view .chunk { box-shadow: -2px 0 0 var(--accent); }
+  .view .empty { color: var(--faint); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font: 12px var(--mono); color: var(--muted-fg); margin: 6px 0 0; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -1px; margin-right: 4px; }
+  .legend .l-ret { background: var(--muted); border: 1px solid var(--border); } .legend .l-buf { background: color-mix(in srgb, var(--accent) 22%, transparent); } .legend .l-un { border: 1px solid var(--fg); } .legend .l-chunk { width: 2px; background: var(--accent); }
+  #stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin: 20px 0 8px; }
+  .stat { border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; display: grid; }
+  .stat b { font: 600 20px var(--mono); } .stat span { font: 12px var(--mono); color: var(--muted-fg); }
+  .stat.ok b { color: var(--ok); } .stat.bad b { color: var(--err); }
+  #out { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow: auto; }
+  .line { display: grid; grid-template-columns: auto auto 1fr; gap: 2px 10px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .line code { font: 15px var(--mono); word-break: break-all; }
+  .line .reads { grid-column: 1 / -1; font: 12px var(--mono); color: var(--muted-fg); }
+  .ret { font: 600 13px var(--mono); min-width: 2.2ch; text-align: center; border-radius: 4px; padding: 0 4px; }
+  .ret.r1 { color: var(--accent); } .ret.r0 { color: var(--ok); } .ret.r-1 { color: var(--err); }
+  .fd { font: 12px var(--mono); color: var(--muted-fg); }
+  body:not(.bonus) .fd { display: none; }
+  h2 { font: 500 13px var(--mono); color: var(--muted-fg); margin: 20px 0 6px; }
+  footer { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: space-between; padding: 12px 16px; border-top: 1px solid var(--border); font: 12px var(--mono); color: var(--muted-fg); }
+  footer a { color: inherit; }
+  @media (min-width: 860px) { main { padding: 32px 24px 60px; } body.bonus .files { grid-template-columns: 1fr 1fr; } }
+  /* iOS zooms into any focused field under 16px and the page stays zoomed: keep fields at 16px on touch screens. */
+  @media (pointer: coarse) { input, select, textarea { font-size: max(16px, 1em); } }
+</style>
+</head>
+<body>
+<header>
+  <span class="mark"><b>~/&gt;</b> get_next_line <span class="path">~/playground</span></span>
+  <nav class="top"><button data-share title="Copy a link to this file and buffer size">Share</button><a class="btn" href="../">Docs</a></nav>
+</header>
+<main>
+  <h1>One line at a time</h1>
+  <p class="lead">get_next_line reads a file in chunks of BUFFER_SIZE bytes, keeps what follows the newline in a static buffer, and hands back one line per call. Change the file or the size and press Next line. The C runs in WebAssembly.</p>
+  <div class="files">
+    <section class="file">
+      <label>file on fd 3<textarea id="file-a" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="File contents"></textarea></label>
+      <h2>what the C has seen</h2>
+      <div class="view" id="view-a" aria-label="File bytes, fd 3"></div>
+    </section>
+    <section class="file b-only">
+      <label>file on fd 4<textarea id="file-b" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Second file contents"></textarea></label>
+      <h2>what the C has seen</h2>
+      <div class="view" id="view-b" aria-label="File bytes, fd 4"></div>
+    </section>
+  </div>
+  <p class="legend"><span><i class="l-ret"></i>returned as a line</span><span><i class="l-buf"></i>in the static buffer</span><span><i class="l-un"></i>not read yet</span><span><i class="l-chunk"></i>start of a read()</span></p>
+  <div class="controls">
+    <div class="size">
+      <label>BUFFER_SIZE<input id="buf" type="number" min="1" max="1000000" inputmode="numeric"></label>
+      <input id="buf-range" type="range" min="1" max="64" aria-label="BUFFER_SIZE slider">
+      <button data-size="1">1</button><button data-size="4">4</button><button data-size="32">32</button><button data-size="4096">4096</button>
+    </div>
+    <label class="check"><input id="bonus" type="checkbox"> bonus: two files, one static buffer each</label>
+    <div class="actions">
+      <button class="primary" data-next-a>Next line</button>
+      <button class="primary" data-next-b>Next line from fd 4</button>
+      <button data-end>Read to the end</button>
+      <button data-reset>Reset</button>
+    </div>
+  </div>
+  <div id="stats" aria-live="polite"></div>
+  <ol id="out" aria-label="Calls to get_next_line"></ol>
+</main>
+<footer><span>The C sources compiled with clang --target=wasm32</span><span>Build <code data-version>__VERSION__</code> · <a href="../">docs</a> · <a href="https://github.com/mlrcbsousa/get_next_line">source</a></span></footer>
+<script type="module">/*BUNDLE*/</script>
+</body>
+</html>

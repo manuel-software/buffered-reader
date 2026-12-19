@@ -1,0 +1,39 @@
+---
+title: Testing
+description: Every file shape checked against splitting on newlines, for five buffer sizes, mandatory and bonus, plus every malloc failing in turn, under AddressSanitizer and UBSan.
+---
+
+```bash
+make test
+```
+
+builds and runs two test programs for each `BUFFER_SIZE` in `1 3 32 4096 1000000`, for the
+mandatory and the bonus version, with `-fsanitize=address,undefined`.
+
+## Line tests: `tests/test.c`
+
+Each case writes a file, reads it back and compares every return value and line with what
+splitting the file on `'\n'` gives. Then it calls once more after the end and expects `0` and
+`""`.
+
+- empty file, one character, one newline, only newlines, empty lines in between
+- no final newline, a 100,000-byte line, 2,000 short lines
+- a pipe instead of a file
+- errors: fd `-1`, an unopened fd, a `NULL` line pointer, reading a directory
+- bonus: three files read in turns, and fds `OPEN_MAX` and `OPEN_MAX + 1` rejected without
+  touching the table
+
+That is about 4,000 checks per build and 40,000 per `make test`. AddressSanitizer's leak check
+runs at exit, so a buffer that is not freed after the last line fails the run.
+
+## Malloc failures: `tests/regression.c`
+
+Built with `-Wl,--wrap=malloc`, it reads a small file again and again, making the 1st, 2nd,
+… 40th `malloc` fail in turn. Every line it gets before the failure must be right, the failure
+must come back as `-1`, and AddressSanitizer must find no leak. It also checks the fd bounds.
+
+## In CI
+
+`.github/workflows/test.yml` runs norminette, `make test`, and the regression test as a matrix
+(mandatory and bonus, `BUFFER_SIZE` 1, 3, 42 and 9999). The playground's
+[Playwright tests](./web) also run the WebAssembly build across sizes and file shapes.

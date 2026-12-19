@@ -1,0 +1,67 @@
+---
+title: Usage
+description: Call get_next_line in a loop until it returns 0, free every line, and pick BUFFER_SIZE at compile time.
+---
+
+```c
+int get_next_line(int fd, char **line);
+```
+
+Each call stores a newly allocated string in `*line`, without the newline, and returns:
+
+| Return | Meaning | `*line` |
+|--------|---------|---------|
+| `1` | a line was read | the line, free it |
+| `0` | end of file | what followed the last newline (often `""`), free it |
+| `-1` | error: bad fd, `NULL` line, a failed `read` or `malloc` | `NULL` |
+
+Like a ticket machine at a deli: each press gives you the next number, and when the roll runs
+out you get one last ticket that may be blank.
+
+## Reading a whole file
+
+```c
+#include <fcntl.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include "get_next_line.h"
+
+int main(void)
+{
+    char *line;
+    int   ret = 1;
+    int   fd = open("notes.txt", O_RDONLY);
+
+    while (ret == 1)
+    {
+        ret = get_next_line(fd, &line);
+        if (ret == -1)
+            break;
+        printf("%s\n", line);
+        free(line);              /* every line, including the last one */
+    }
+    return (ret == -1);
+}
+```
+
+```bash
+cc -D BUFFER_SIZE=32 main.c get_next_line.c get_next_line_utils.c
+```
+
+Keep calling until it returns `0` or `-1`: that is what frees the static buffer. Stopping
+early leaves the rest of the file in memory until the program ends.
+
+## BUFFER_SIZE
+
+`BUFFER_SIZE` is how many bytes each `read()` asks for. Any value from 1 works; it only
+changes how many `read()` calls a line takes. With 1, a 20-character line takes 21 calls. With
+4096, one call usually brings in many lines, and the next calls are served from the buffer.
+
+## Several files at once (bonus)
+
+```bash
+cc -D BUFFER_SIZE=32 main.c get_next_line_bonus.c get_next_line_utils_bonus.c
+```
+
+The bonus keeps a buffer per file descriptor (up to `OPEN_MAX`, 1025), so calls on fd 3 and
+fd 4 can alternate without mixing their lines.

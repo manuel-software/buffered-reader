@@ -1,0 +1,32 @@
+---
+title: Development
+description: Make targets, project layout, CI, and how the docs site and the browser playground are built and tested.
+---
+
+| Target | What it does |
+|--------|--------------|
+| `make` | `./gnl_cat`, a line-numbering cat built on get_next_line (`BUFFER_SIZE=32` by default) |
+| `make test` | line tests and malloc-failure tests for every size in `SIZES`, under sanitizers |
+| `make style` | norminette on the sources and headers |
+| `make web` | the WebAssembly playground in `web/dist/` (needs clang and lld) |
+| `make docs` | the docs site in `site/`, with the playground at `/demo/` |
+| `make docs-serve` | docs with live reload on http://localhost:3000 |
+| `make e2e` | Playwright tests against the built site |
+| `make help` | list the targets |
+
+## Layout
+
+```text
+get_next_line.c, get_next_line_utils.c, get_next_line.h        mandatory
+get_next_line_bonus.c, get_next_line_utils_bonus.c, *_bonus.h  bonus (one buffer per fd)
+examples/cat.c      gnl_cat
+tests/              test.c (line tests), regression.c (malloc failures)
+web/                the playground: TypeScript, the WebAssembly runtime, Playwright tests
+docs/, website/     this site (Fumadocs)
+```
+
+## CI
+
+- `.github/workflows/test.yml`: norminette, `make test`, and the regression matrix.
+- `.github/workflows/pages.yml`: build the docs and the playground, run Playwright, deploy to
+  GitHub Pages, then run Playwright against the live site.
