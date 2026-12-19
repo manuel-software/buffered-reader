@@ -28,3 +28,16 @@ jobs:
             -D BUFFER_SIZE=${{ matrix.buffer_size }} $def -Wl,--wrap=malloc -I. \
             tests/regression.c $src -o regression
           ./regression
+
+  make:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install norminette
+        run: pip install norminette
+      - name: Style
+        run: make style
+      - name: Build
+        run: make
+      - name: Line tests and malloc-failure tests for every BUFFER_SIZE (ASan + UBSan)
+        run: make test
