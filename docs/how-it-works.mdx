@@ -1,0 +1,45 @@
+---
+title: How it works
+description: A static buffer remembers what was read past the newline; the read loop stops at the first newline; the bonus keeps one buffer per file descriptor.
+---
+
+`get_next_line` has to return one line, but `read()` hands back fixed-size chunks that rarely
+end at a newline. So it keeps the extra bytes for next time.
+
+```mermaid
+flowchart LR
+  A["call"] --> B{"newline in the buffer?"}
+  B -- no --> C["read BUFFER_SIZE bytes, append"]
+  C --> B
+  B -- yes --> D["cut the line, keep the rest"]
+  C -- "read returns 0" --> E["return the rest, free the buffer"]
+```
+
+## The static buffer
+
+`static char *str` survives between calls. Each call:
+
+1. allocates a `BUFFER_SIZE + 1` read buffer,
+2. calls `read()` and joins the chunk onto `str` until `str` holds a newline or the file ends
+   (`gnl_file`),
+3. splits `str` at the newline: the part before becomes `*line`, the part after becomes the
+   new `str` (`gnl_set_line`),
+4. frees the read buffer.
+
+At end of file the last piece is returned with `0` and `str` is freed, so a program that reads
+to the end leaks nothing. Any error frees `str` too, so no stale bytes leak into a later call.
+
+Think of a conveyor belt into a sorting desk: boxes (chunks) arrive at a fixed size, the clerk
+cuts at each newline, and whatever is past the cut waits on the desk for the next customer.
+
+## The bonus: one buffer per file descriptor
+
+The bonus turns `str` into a table, `static char *str[OPEN_MAX]`, indexed by `fd`. Reading
+fd 3 never touches fd 4's leftovers. File descriptors outside `0 .. OPEN_MAX - 1` return
+`-1` before the table is touched.
+
+## The helpers
+
+`get_next_line_utils.c` holds the small string functions it needs (`ft_strlen`, `ft_strcpy`,
+`ft_strchr`, `ft_strdup`, `ft_strjoin`), because the project could not use libc's string
+functions. `ft_strchr` accepts `NULL`, so the first call works before anything was read.
