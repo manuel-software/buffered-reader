@@ -34,50 +34,54 @@ int	gnl_file(int fd, char **str, char *buf)
 	return (1);
 }
 
+/* Splits off one line. On allocation failure, frees the buffer,
+** sets *line to NULL and returns -1, so callers never get 1 with NULL */
 int	gnl_set_line(char **str, char **line, char *end)
 {
-	char	*tmp;
+	char	*rest;
 
+	rest = NULL;
 	if (end)
 	{
-		tmp = ft_strdup(end + 1);
 		*end = '\0';
-		*line = ft_strdup(*str);
-		free(*str);
-		*str = tmp;
-		return (1);
+		rest = ft_strdup(end + 1);
 	}
-	else if (*str)
-	{
+	if (*str)
 		*line = ft_strdup(*str);
+	else
+		*line = ft_strdup("");
+	free(*str);
+	*str = rest;
+	if (!*line || (end && !rest))
+	{
+		free(*line);
+		*line = NULL;
 		free(*str);
 		*str = NULL;
+		return (-1);
 	}
-	else
-		*line = ft_strdup("\0");
-	return (0);
+	return (end != NULL);
 }
 
+/* Any failure frees what was buffered, so no stale data is left behind */
 int	get_next_line(int fd, char **line)
 {
 	static char	*str;
 	int			status;
 	char		*buf;
-	char		*end;
 
 	if (!line || BUFFER_SIZE < 1 || fd < 0)
 		return (-1);
 	buf = (char *)malloc(sizeof(*buf) * (BUFFER_SIZE + 1));
-	if (!buf)
-		return (-1);
-	status = 1;
-	while (!ft_strchr(str, '\n') && status == 1)
+	status = -1;
+	if (buf)
+		status = 1;
+	while (buf && !ft_strchr(str, '\n') && status == 1)
 		status = gnl_file(fd, &str, buf);
 	free(buf);
 	if (status != -1)
-	{
-		end = ft_strchr(str, '\n');
-		status = gnl_set_line(&str, line, end);
-	}
-	return (status);
+		return (gnl_set_line(&str, line, ft_strchr(str, '\n')));
+	free(str);
+	str = NULL;
+	return (-1);
 }

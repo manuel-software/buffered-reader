@@ -1,0 +1,30 @@
+name: test
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        variant: [mandatory, bonus]
+        buffer_size: [1, 3, 42, 9999]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Style
+        if: matrix.variant == 'mandatory' && matrix.buffer_size == 1
+        run: pip install norminette && norminette *.c *.h
+      - name: Regression tests (ASan + UBSan)
+        run: |
+          if [ "${{ matrix.variant }}" = bonus ]; then
+            src="get_next_line_bonus.c get_next_line_utils_bonus.c"; def=-DBONUS
+          else
+            src="get_next_line.c get_next_line_utils.c"; def=
+          fi
+          gcc -Wall -Wextra -Werror -g -fsanitize=address,undefined -fno-sanitize-recover=all \
+            -D BUFFER_SIZE=${{ matrix.buffer_size }} $def -Wl,--wrap=malloc -I. \
+            tests/regression.c $src -o regression
+          ./regression
