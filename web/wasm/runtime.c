@@ -1,5 +1,5 @@
 /*
-** The smallest runtime get_next_line needs in WebAssembly: malloc, free and read.
+** The smallest runtime the reader needs in WebAssembly: malloc, free and read.
 ** malloc is a first-fit free list over memory grown with memory.grow, with an
 ** 8-byte header per block, so the page can show live allocations and catch
 ** leaks. read() is imported from JavaScript, which serves the page's files

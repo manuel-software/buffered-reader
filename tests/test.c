@@ -1,4 +1,4 @@
-/* Tests for get_next_line, built once per BUFFER_SIZE (see the Makefile).
+/* Tests for buffered-reader, built once per BUFFER_SIZE (see the Makefile).
  * Each case writes a file, reads it back line by line and compares every
  * return value and line with what splitting the file on '\n' gives.
  * Build with -DBONUS to test the multi-fd version. */

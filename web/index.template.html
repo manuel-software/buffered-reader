@@ -3,31 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>get_next_line playground</title>
+<title>buffered-reader playground</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%230a0a0b%22/%3E%3Cpath d=%22M3 5l3 3-3 3%22 stroke=%22%237b93ff%22 stroke-width=%221.6%22 fill=%22none%22/%3E%3Cpath d=%22M8 11h5%22 stroke=%22%23f2f2f0%22 stroke-width=%221.6%22/%3E%3C/svg%3E">
 <meta name="version" content="__VERSION__" data-sha="__SHA__">
-<meta name="description" content="Type a file, pick BUFFER_SIZE and call get_next_line one line at a time: the C runs in your browser through WebAssembly, and every read() call and buffered byte is shown.">
+<meta name="description" content="Type a file, pick BUFFER_SIZE and call get_next_line() one line at a time: the C runs in your browser through WebAssembly, and every read() call and buffered byte is shown.">
 <link rel="canonical" href="__SITE_URL__/demo/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="get_next_line · manuel.software">
+<meta property="og:site_name" content="buffered-reader · manuel.software">
 <meta property="og:url" content="__SITE_URL__/demo/">
-<meta property="og:title" content="get_next_line playground">
-<meta property="og:description" content="Read a file line by line with get_next_line, the real C in WebAssembly. Watch every read() and what waits in the buffer.">
+<meta property="og:title" content="buffered-reader playground">
+<meta property="og:description" content="Read a file line by line with get_next_line(), the real C in WebAssembly. Watch every read() and what waits in the buffer.">
 <meta property="og:image" content="__SITE_URL__/demo/og.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="get_next_line playground: a file with returned, buffered and unread bytes, and the lines with their read() calls">
+<meta property="og:image:alt" content="buffered-reader playground: a file with returned, buffered and unread bytes, and the lines with their read() calls">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="get_next_line playground">
-<meta name="twitter:description" content="get_next_line in C, compiled to WebAssembly. Pick BUFFER_SIZE and watch the reads.">
+<meta name="twitter:title" content="buffered-reader playground">
+<meta name="twitter:description" content="buffered-reader: get_next_line() in C, compiled to WebAssembly. Pick BUFFER_SIZE and watch the reads.">
 <meta name="twitter:image" content="__SITE_URL__/demo/og.jpg">
 <meta name="author" content="Manuel Sousa">
 <meta name="theme-color" content="#f4f4f1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png" sizes="180x180">
-<meta name="claude:search" content="A playground for get_next_line compiled to WebAssembly: a file editor, a BUFFER_SIZE control, a Next line button, the file coloured by returned, buffered and unread bytes, every read() call, and a heap leak check. A bonus mode reads two files in turns.">
+<meta name="claude:search" content="A playground for buffered-reader (get_next_line() in C) compiled to WebAssembly: a file editor, a BUFFER_SIZE control, a Next line button, the file coloured by returned, buffered and unread bytes, every read() call, and a heap leak check. A bonus mode reads two files in turns.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
@@ -92,12 +92,12 @@
 </head>
 <body>
 <header>
-  <span class="mark"><b>~/&gt;</b> get_next_line <span class="path">~/playground</span></span>
+  <span class="mark"><b>~/&gt;</b> buffered-reader <span class="path">~/playground</span></span>
   <nav class="top"><button data-share title="Copy a link to this file and buffer size">Share</button><a class="btn" href="../">Docs</a></nav>
 </header>
 <main>
   <h1>One line at a time</h1>
-  <p class="lead">get_next_line reads a file in chunks of BUFFER_SIZE bytes, keeps what follows the newline in a static buffer, and hands back one line per call. Change the file or the size and press Next line. The C runs in WebAssembly.</p>
+  <p class="lead"><code>get_next_line()</code> reads a file in chunks of BUFFER_SIZE bytes, keeps what follows the newline in a static buffer, and hands back one line per call. Change the file or the size and press Next line. The C runs in WebAssembly.</p>
   <div class="files">
     <section class="file">
       <label>file on fd 3<textarea id="file-a" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="File contents"></textarea></label>
@@ -128,7 +128,7 @@
   <div id="stats" aria-live="polite"></div>
   <ol id="out" aria-label="Calls to get_next_line"></ol>
 </main>
-<footer><span>The C sources compiled with clang --target=wasm32</span><span>Build <code data-version>__VERSION__</code> · <a href="../">docs</a> · <a href="https://github.com/mlrcbsousa/get_next_line">source</a></span></footer>
+<footer><span>The C sources compiled with clang --target=wasm32</span><span>Build <code data-version>__VERSION__</code> · <a href="../">docs</a> · <a href="https://github.com/mlrcbsousa/buffered-reader">source</a></span></footer>
 <script type="module">/*BUNDLE*/</script>
 </body>
 </html>

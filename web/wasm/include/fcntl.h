@@ -1,4 +1,4 @@
-/* Stand-in for the browser build: libft.h includes it, the playground never opens files. */
+/* Stand-in header for the browser build; the playground never opens real files. */
 #ifndef FCNTL_H
 # define FCNTL_H
 # define O_RDONLY 0

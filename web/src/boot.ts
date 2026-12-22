@@ -1,4 +1,4 @@
-// The playground: type a file, pick BUFFER_SIZE, and call get_next_line (the
+// The playground: type a file, pick BUFFER_SIZE, and call get_next_line() (the
 // C, in WebAssembly) one line at a time. The file view colours each byte by
 // where it is: already returned, waiting in the static buffer, or not read yet.
 import { Gnl, reference, type Step } from "./gnl";

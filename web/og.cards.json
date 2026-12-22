@@ -1,7 +1,7 @@
 [
   {
     "out": "../docs/assets/og.jpg",
-    "path": "get_next_line",
+    "path": "buffered-reader",
     "title": ["One line", "at a time."],
     "meta": "C · a static buffer · every BUFFER_SIZE tested",
     "image": "../docs/assets/playground.png",
@@ -9,9 +9,9 @@
   },
   {
     "out": "../docs/assets/og-demo.jpg",
-    "path": "get_next_line/demo",
+    "path": "buffered-reader/demo",
     "title": ["Watch every", "read() call."],
-    "meta": "get_next_line playground · WebAssembly, no emscripten",
+    "meta": "buffered-reader playground · WebAssembly, no emscripten",
     "image": "../docs/assets/playground.png",
     "position": "15% 25%"
   }

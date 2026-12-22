@@ -1,5 +1,5 @@
 // Build one self-contained index.html:
-// 1. compile get_next_line (mandatory and bonus, one module each) to
+// 1. compile the reader (mandatory and bonus, one module each) to
 //    WebAssembly with clang, no emscripten: it only needs malloc, free and
 //    read, which web/wasm/runtime.c provides; BUFFER_SIZE becomes a variable,
 // 2. embed the .wasm files as base64, 3. type-check and bundle, 4. inline into the page.
@@ -28,7 +28,7 @@ const git = (...a) => { try { return execFileSync("git", a, { encoding: "utf8" }
 const sha = process.env.GITHUB_SHA || git("rev-parse", "HEAD") || "unknown";
 const version = git("describe", "--tags", "--always", "--dirty") || sha.slice(0, 7);
 const stamp = { version, sha, built: new Date().toISOString() };
-const siteUrl = (process.env.SITE_URL ?? "https://mlrcbsousa.github.io/get_next_line").replace(/\/$/, "");
+const siteUrl = (process.env.SITE_URL ?? "https://mlrcbsousa.github.io/buffered-reader").replace(/\/$/, "");
 
 execFileSync("npx", ["tsc", "--noEmit"], { stdio: "inherit" });
 const out = await build({ entryPoints: ["src/boot.ts"], bundle: true, format: "esm", minify: true, write: false, target: "es2022" });

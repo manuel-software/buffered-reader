@@ -5,9 +5,9 @@ description: Make targets, project layout, CI, and how the docs site and the bro
 
 | Target | What it does |
 |--------|--------------|
-| `make` | `./gnl_cat`, a line-numbering cat built on get_next_line (`BUFFER_SIZE=32` by default) |
+| `make` | `./gnl_cat`, a line-numbering cat built on the reader (`BUFFER_SIZE=32` by default) |
 | `make test` | line tests and malloc-failure tests for every size in `SIZES`, under sanitizers |
-| `make style` | norminette on the sources and headers |
+| `make style` | a strict C style checker on the sources and headers |
 | `make web` | the WebAssembly playground in `web/dist/` (needs clang and lld) |
 | `make docs` | the docs site in `site/`, with the playground at `/demo/` |
 | `make docs-serve` | docs with live reload on http://localhost:3000 |
@@ -27,6 +27,6 @@ docs/, website/     this site (Fumadocs)
 
 ## CI
 
-- `.github/workflows/test.yml`: norminette, `make test`, and the regression matrix.
+- `.github/workflows/test.yml`: the style check, `make test`, and the regression matrix.
 - `.github/workflows/pages.yml`: build the docs and the playground, run Playwright, deploy to
   GitHub Pages, then run Playwright against the live site.
