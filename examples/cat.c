@@ -1,5 +1,5 @@
 /* gnl_cat: print each line of a file (or stdin) with its number, read with
- * get_next_line. Usage: ./gnl_cat [file] */
+ * get_next_line(). Usage: ./gnl_cat [file] */
 #include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>

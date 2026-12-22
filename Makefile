@@ -7,7 +7,7 @@ SIZES		= 1 3 32 4096 1000000
 SRCS		= get_next_line.c get_next_line_utils.c
 BONUS_SRCS	= get_next_line_bonus.c get_next_line_utils_bonus.c
 
-all:		gnl_cat  ## build ./gnl_cat, a line-numbering cat on get_next_line
+all:		gnl_cat  ## build ./gnl_cat, a line-numbering cat built on the reader
 
 gnl_cat:	examples/cat.c ${SRCS} get_next_line.h
 			${CC} ${CFLAGS} -D BUFFER_SIZE=${BUFFER_SIZE} -I. examples/cat.c ${SRCS} -o $@
@@ -20,7 +20,7 @@ test:		## line tests and malloc-failure tests for every BUFFER_SIZE in SIZES, ma
 				${CC} ${CFLAGS} ${SANITIZE} -D BUFFER_SIZE=$$b -DBONUS -Wl,--wrap=malloc -I. tests/regression.c ${BONUS_SRCS} -o tests/regression && ./tests/regression || exit 1; \
 			done
 
-style:		## norminette
+style:		## strict C style check
 			norminette get_next_line*.c get_next_line*.h
 
 web:		## browser playground: the C compiled to WebAssembly (needs clang)

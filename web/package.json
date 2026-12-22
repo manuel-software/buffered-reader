@@ -1,5 +1,5 @@
 {
-  "name": "get_next_line-web",
+  "name": "buffered-reader-web",
   "private": true,
   "type": "module",
   "scripts": {

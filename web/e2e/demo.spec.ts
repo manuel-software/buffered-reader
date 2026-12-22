@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-// The playground runs get_next_line compiled to WebAssembly. For many files
+// The playground runs the reader compiled to WebAssembly. For many files
 // and buffer sizes every call must return what splitting the file on '\n'
 // gives, and the heap must be empty once the file is read to the end.
 
