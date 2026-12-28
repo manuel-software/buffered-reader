@@ -6,6 +6,7 @@
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { build } from "esbuild";
+import { createRequire } from "node:module";
 
 mkdirSync("dist", { recursive: true });
 const wasm = {};
@@ -33,7 +34,10 @@ const siteUrl = (process.env.SITE_URL ?? "https://mlrcbsousa.github.io/buffered-
 execFileSync("npx", ["tsc", "--noEmit"], { stdio: "inherit" });
 const out = await build({ entryPoints: ["src/boot.ts"], bundle: true, format: "esm", minify: true, write: false, target: "es2022" });
 const js = out.outputFiles[0].text.replace(/<\/script/g, "<\\/script");
+// Shared look: the design tokens' demo stylesheet (variables, dark mode, header, buttons, footer).
+const demoCss = readFileSync(createRequire(import.meta.url).resolve("@manuel-software/tokens/demo.css"), "utf8");
 const html = readFileSync("index.template.html", "utf8")
+  .replace("/*DEMO_CSS*/", () => demoCss)
   .replace("/*BUNDLE*/", () => js)
   .replaceAll("__VERSION__", version)
   .replace("__SHA__", sha)

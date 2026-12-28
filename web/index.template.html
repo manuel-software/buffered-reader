@@ -31,35 +31,29 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>/*DEMO_CSS*/</style>
 <style>
-  :root { --bg: #f4f4f1; --fg: #0a0a0b; --muted: #ebebe6; --muted-fg: #55555e; --faint: #696970; --border: #dcdcd6; --accent: #1d3fd8; --err: #b3261e; --ok: #1b7a3a;
-    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --sans: "Host Grotesk", ui-sans-serif, system-ui, sans-serif; color-scheme: light dark; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #0a0a0b; --fg: #f2f2f0; --muted: #141417; --muted-fg: #a1a1a8; --faint: #85858d; --border: #222226; --accent: #7b93ff; --err: #ff8a80; --ok: #6fd38f; } }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 var(--sans); font-variant-ligatures: none; }
-  header { position: sticky; top: 0; z-index: 2; background: var(--bg); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 16px; border-bottom: 1px solid var(--border); }
-  .mark { font: 600 15px var(--mono); white-space: nowrap; } .mark b { color: var(--accent); font-weight: 600; } .mark .path { color: var(--muted-fg); font-weight: 400; }
+  body { font-variant-ligatures: none; }
   nav.top { display: flex; gap: 6px; margin-left: auto; }
-  button, .btn { font: 13px var(--mono); color: var(--fg); background: transparent; border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px; min-height: 40px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
-  button:hover, .btn:hover { border-color: var(--fg); }
+  button, .btn { padding: 8px 12px; min-height: 40px; display: inline-flex; align-items: center; }
   main { max-width: 900px; margin: 0 auto; padding: 20px 16px 40px; }
   h1 { font: 600 clamp(26px, 6vw, 40px)/1.1 var(--mono); letter-spacing: -0.02em; margin: 0 0 8px; }
   .lead { color: var(--muted-fg); margin: 0 0 20px; max-width: 60ch; }
-  label { display: grid; gap: 4px; font: 12px var(--mono); color: var(--muted-fg); }
-  input, textarea { font: 16px var(--mono); color: var(--fg); background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; width: 100%; }
+  label { display: grid; gap: 4px; font: var(--text-meta) var(--mono); color: var(--muted-fg); }
+  input, textarea { font: 16px var(--mono); color: var(--fg); background: var(--bg); border: 1px solid var(--input); border-radius: var(--radius); padding: 10px 12px; width: 100%; }
   input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: var(--accent); }
   textarea { min-height: 120px; resize: vertical; line-height: 1.45; }
   .controls { display: grid; gap: 12px; margin: 16px 0; }
   .size { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
   .size label { width: 110px; } .size input[type=range] { flex: 1 1 160px; padding: 0; border: 0; accent-color: var(--accent); min-height: 40px; }
-  .check { display: flex; align-items: center; gap: 8px; font: 13px var(--mono); color: var(--fg); }
+  .check { display: flex; align-items: center; gap: 8px; font: var(--text-ui) var(--mono); color: var(--fg); }
   .check input { width: 20px; height: 20px; accent-color: var(--accent); }
   .actions { display: flex; flex-wrap: wrap; gap: 8px; }
   .primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
   .files { display: grid; gap: 16px; }
   body:not(.bonus) .b-only { display: none; }
   body:not(.bonus) [data-next-b] { display: none; }
-  .view { font: 14px/1.7 var(--mono); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; word-break: break-all; min-height: 3em; white-space: pre-wrap; }
+  .view { font: 14px/1.7 var(--mono); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; word-break: break-all; min-height: 3em; white-space: pre-wrap; }
   .view span { border-radius: 2px; }
   .view .returned { color: var(--faint); }
   .view .buffered { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--fg); }
@@ -67,27 +61,23 @@
   .view .nl { color: var(--accent); }
   .view .chunk { box-shadow: -2px 0 0 var(--accent); }
   .view .empty { color: var(--faint); }
-  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font: 12px var(--mono); color: var(--muted-fg); margin: 6px 0 0; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font: var(--text-meta) var(--mono); color: var(--muted-fg); margin: 6px 0 0; }
   .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -1px; margin-right: 4px; }
   .legend .l-ret { background: var(--muted); border: 1px solid var(--border); } .legend .l-buf { background: color-mix(in srgb, var(--accent) 22%, transparent); } .legend .l-un { border: 1px solid var(--fg); } .legend .l-chunk { width: 2px; background: var(--accent); }
   #stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin: 20px 0 8px; }
-  .stat { border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; display: grid; }
-  .stat b { font: 600 20px var(--mono); } .stat span { font: 12px var(--mono); color: var(--muted-fg); }
+  .stat { border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 10px; display: grid; }
+  .stat b { font: 600 20px var(--mono); } .stat span { font: var(--text-meta) var(--mono); color: var(--muted-fg); }
   .stat.ok b { color: var(--ok); } .stat.bad b { color: var(--err); }
   #out { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow: auto; }
   .line { display: grid; grid-template-columns: auto auto 1fr; gap: 2px 10px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--border); }
-  .line code { font: 15px var(--mono); word-break: break-all; }
-  .line .reads { grid-column: 1 / -1; font: 12px var(--mono); color: var(--muted-fg); }
-  .ret { font: 600 13px var(--mono); min-width: 2.2ch; text-align: center; border-radius: 4px; padding: 0 4px; }
+  .line code { font: var(--text-body) var(--mono); word-break: break-all; }
+  .line .reads { grid-column: 1 / -1; font: var(--text-meta) var(--mono); color: var(--muted-fg); }
+  .ret { font: 600 var(--text-ui) var(--mono); min-width: 2.2ch; text-align: center; border-radius: var(--radius-sm); padding: 0 4px; }
   .ret.r1 { color: var(--accent); } .ret.r0 { color: var(--ok); } .ret.r-1 { color: var(--err); }
-  .fd { font: 12px var(--mono); color: var(--muted-fg); }
+  .fd { font: var(--text-meta) var(--mono); color: var(--muted-fg); }
   body:not(.bonus) .fd { display: none; }
-  h2 { font: 500 13px var(--mono); color: var(--muted-fg); margin: 20px 0 6px; }
-  footer { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: space-between; padding: 12px 16px; border-top: 1px solid var(--border); font: 12px var(--mono); color: var(--muted-fg); }
-  footer a { color: inherit; }
+  h2 { font: 500 var(--text-ui) var(--mono); color: var(--muted-fg); margin: 20px 0 6px; }
   @media (min-width: 860px) { main { padding: 32px 24px 60px; } body.bonus .files { grid-template-columns: 1fr 1fr; } }
-  /* iOS zooms into any focused field under 16px and the page stays zoomed: keep fields at 16px on touch screens. */
-  @media (pointer: coarse) { input, select, textarea { font-size: max(16px, 1em); } }
 </style>
 </head>
 <body>
